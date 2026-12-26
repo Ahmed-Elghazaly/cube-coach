@@ -638,3 +638,19 @@ button.thumb {
     scroll-behavior: auto !important;
   }
 }
+
+/* Shown instead of the app when the browser cannot create a WebGL context. */
+.no-webgl {
+  display: grid;
+  gap: 6px;
+  margin: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--warn);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.no-webgl span {
+  color: var(--muted);
+}
