@@ -73,7 +73,7 @@ Open the printed `http://localhost:5173` address and press **Scan my cube**. Bro
 ## Using the camera
 
 - **On a computer:** `npm run dev` (or `npm run build && npm run preview`) and open the localhost address. The preview is shown like a mirror, and the instructions and arrows follow it.
-- **On a phone:** the camera needs https, so the easiest route is GitHub Pages. Push the repository to GitHub, enable Pages with "GitHub Actions" as the source, and `.github/workflows/pages.yml` builds and deploys it on every push to `main`. **Switch camera** picks the rear camera.
+- **On a phone:** the camera needs https, so the easiest route is GitHub Pages. Push the repository to GitHub, and `.github/workflows/pages.yml` builds it on every push to `main` and publishes it to the `gh-pages` branch, which GitHub Pages serves. **Switch camera** picks the rear camera.
 - **Tips:** even light, no lamp reflected in the stickers, and the face filling the square. Keep the same face on top for the first four faces.
 
 ## How it works, in one minute
