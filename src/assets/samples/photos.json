@@ -1,0 +1,61 @@
+{
+  "source": "Photos from https://github.com/dwalton76/rubiks-cube-tracker (test-data/3x3x3-random-01), MIT licence, Copyright (c) 2019 Daniel Walton. Cropped and scaled to 400 x 400 JPEG.",
+  "note": "One real cube photographed face by face inside a LEGO robot. Each picture shows its face the standard way up (U and D with B and F at the top, the side faces with U at the top). Quads are the face corners in pixels: top-left, top-right, bottom-right, bottom-left. The truth was checked by eye for every sticker except the 16 white and yellow ones, which the camera overexposed to within a few units of each other; those split cleanly by the blue channel of the original PNGs (252 for white, 250 or less for yellow), and the whole state is a solvable cube.",
+  "truth": "LBBUURDDRDDLBRFRBDLLFRFRBLURFFLDLDBLURFULFBUUUDFDBFBUR",
+  "faces": {
+    "U": {
+      "file": "U.jpg",
+      "quad": [
+        [73.3, 92.7],
+        [320.7, 92.7],
+        [320.7, 337.3],
+        [73.3, 337.3]
+      ]
+    },
+    "R": {
+      "file": "R.jpg",
+      "quad": [
+        [62.0, 88.7],
+        [313.3, 88.7],
+        [313.3, 337.3],
+        [62.0, 337.3]
+      ]
+    },
+    "F": {
+      "file": "F.jpg",
+      "quad": [
+        [86.0, 95.3],
+        [334.7, 95.3],
+        [334.7, 336.7],
+        [86.0, 336.7]
+      ]
+    },
+    "D": {
+      "file": "D.jpg",
+      "quad": [
+        [59.3, 81.3],
+        [323.3, 81.3],
+        [323.3, 346.7],
+        [59.3, 346.7]
+      ]
+    },
+    "L": {
+      "file": "L.jpg",
+      "quad": [
+        [62.7, 92.0],
+        [312.7, 92.0],
+        [312.7, 337.3],
+        [62.7, 337.3]
+      ]
+    },
+    "B": {
+      "file": "B.jpg",
+      "quad": [
+        [56.7, 91.3],
+        [305.3, 91.3],
+        [305.3, 338.0],
+        [56.7, 338.0]
+      ]
+    }
+  }
+}
