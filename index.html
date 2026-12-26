@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      Nothing this page loads or sends may leave its own origin: camera frames
+      are read on this device and never sent. See docs/PRIVACY.md.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
+    <title>Facelet: a cube coach that reads your cube</title>
+    <meta
+      name="claude:search"
+      content="Facelet, a 3x3 puzzle cube coach and solver. Scan a scrambled cube face by face (camera, photos or a virtual 3D cube), check and fix the colours on a flat map, then follow a roughly 20-move solution with arrows drawn on the cube. Dark interface with a 3D cube; uses Kociemba's two-phase algorithm. Also known as a cube solver app or cube scanner."
+    />
+    <meta
+      name="description"
+      content="Show your scrambled 3x3 cube to the camera face by face, check the colours it read, then follow the solution as arrows drawn over the live cube. Runs entirely in your browser."
+    />
+    <meta name="theme-color" content="#0c1020" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <script type="module" crossorigin src="./assets/index-DtkFCqLf.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CS1neSE8.css">
+  </head>
+  <body>
+    <div class="app" id="app" data-mode="start">
+      <header class="topbar">
+        <button class="brand" id="btn-home" type="button" aria-label="Facelet: back to the start">
+          <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 3 28 9.5v13L16 29 4 22.5v-13Z" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M16 16 28 9.5M16 16 4 9.5M16 16v13" stroke="currentColor" stroke-width="2" />
+            <path d="M10 6.2 22 12.7M22 6.2 10 12.7" stroke="currentColor" stroke-width="1.2" opacity=".6" />
+          </svg>
+          <span class="brand-text">
+            <span class="brand-name">Facelet</span>
+            <span class="brand-tag">a cube coach</span>
+          </span>
+        </button>
+        <div class="top-actions">
+          <button class="icon-btn" id="btn-help" type="button" aria-label="Help" title="Help (H)">?</button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="stage" id="stage" aria-label="Cube view">
+          <canvas id="cube3d" class="view view-3d" aria-label="3D cube. Drag to look around it."></canvas>
+          <canvas id="camview" class="view view-camera" aria-label="Camera picture with guide"></canvas>
+          <canvas id="photoview" class="view view-photo" aria-label="Photo with face corners"></canvas>
+          <p class="stage-note" id="stage-note" role="status" aria-live="polite"></p>
+        </section>
+
+        <aside class="panel" id="panel">
+          <!-- Start -->
+          <section class="screen" data-screen="start" aria-labelledby="start-title">
+            <h2 id="start-title">Solve your cube, one move at a time</h2>
+            <p class="lead">
+              Show me each face of your scrambled 3×3 cube. I'll read the colours, check they make a real cube, then
+              draw every move of the solution as an arrow over the cube in your hands.
+            </p>
+            <div class="choices">
+              <button class="choice" id="btn-start-camera" type="button">
+                <span class="choice-title">Scan my cube</span>
+                <span class="choice-sub" id="camera-sub">Use your camera. Nothing leaves this device.</span>
+              </button>
+              <button class="choice" id="btn-start-virtual" type="button">
+                <span class="choice-title">Try a virtual cube</span>
+                <span class="choice-sub">Scramble a 3D cube, let a virtual camera scan it, and solve it.</span>
+              </button>
+              <button class="choice" id="btn-start-photos" type="button">
+                <span class="choice-title">Read photos</span>
+                <span class="choice-sub">Six real photos of a cube are included, or use your own.</span>
+              </button>
+              <button class="choice" id="btn-start-manual" type="button">
+                <span class="choice-title">Enter the colours by hand</span>
+                <span class="choice-sub">Paint the stickers on a flat map of the cube.</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Camera scan -->
+          <section class="screen" data-screen="scan" aria-labelledby="scan-title">
+            <h2 id="scan-title">Show me each face</h2>
+            <ol class="steps" id="scan-steps"></ol>
+            <p class="instruction" id="scan-instruction"></p>
+            <p class="hint">Fill the square with the face. I capture it by myself once you hold still.</p>
+            <div class="row">
+              <button class="btn primary" id="btn-capture" type="button">Capture now <kbd>Space</kbd></button>
+              <button class="btn" id="btn-retake" type="button">Retake last</button>
+            </div>
+            <div class="row">
+              <label class="toggle"><input type="checkbox" id="chk-mirror" /> Show as a mirror</label>
+              <button class="btn ghost" id="btn-flip-camera" type="button">Switch camera</button>
+            </div>
+            <p class="error" id="camera-error" role="alert" hidden></p>
+          </section>
+
+          <!-- Virtual cube -->
+          <section class="screen" data-screen="virtual" aria-labelledby="virtual-title">
+            <h2 id="virtual-title">A virtual cube</h2>
+            <p class="lead">
+              Scramble it, then scan it with a virtual camera that reads the picture exactly as the real camera does,
+              under a different light for every face.
+            </p>
+            <div class="row">
+              <button class="btn" id="btn-scramble" type="button">Scramble</button>
+              <button class="btn ghost" id="btn-reset" type="button">Reset</button>
+            </div>
+            <label class="field">
+              <span>Or type a scramble</span>
+              <span class="field-row">
+                <input id="scramble-input" type="text" spellcheck="false" autocomplete="off" placeholder="R U R' U'" />
+                <button class="btn" id="btn-apply-scramble" type="button">Apply</button>
+              </span>
+            </label>
+            <p class="error" id="scramble-error" role="alert" hidden></p>
+            <div class="move-pad" id="move-pad" aria-label="Turn a face"></div>
+            <p class="hint">Keys: U R F D L B turn a face, with Shift for anticlockwise.</p>
+            <button class="btn primary wide" id="btn-virtual-scan" type="button">Scan it</button>
+            <div class="thumbs" id="virtual-thumbs" aria-label="Faces scanned"></div>
+          </section>
+
+          <!-- Photos -->
+          <section class="screen" data-screen="photos" aria-labelledby="photos-title">
+            <h2 id="photos-title">Read photos</h2>
+            <p class="lead" id="photos-lead">
+              These are six real photos of one cube, taken inside a cube-solving robot. The white and yellow stickers
+              are badly overexposed, which makes them a hard test.
+            </p>
+            <div class="thumbs photo-thumbs" id="photo-thumbs"></div>
+            <p class="hint">
+              Pick a face to check its corners on the photo. Drag the four corner handles onto the corners of the face.
+            </p>
+            <div class="row">
+              <label class="btn ghost file-btn"
+                >Use my own photo for this face<input id="photo-upload" type="file" accept="image/*"
+              /></label>
+            </div>
+            <button class="btn primary wide" id="btn-photos-read" type="button">Read the colours</button>
+          </section>
+
+          <!-- Review -->
+          <section class="screen" data-screen="review" aria-labelledby="review-title">
+            <h2 id="review-title">Check the colours</h2>
+            <p class="lead" id="review-lead"></p>
+            <div class="net" id="net" role="grid" aria-label="Flat map of the cube"></div>
+            <div class="palette" id="palette" role="dialog" aria-label="Choose a colour" hidden></div>
+            <ul class="problems" id="problems" aria-live="polite"></ul>
+            <div class="row">
+              <button class="btn primary" id="btn-solve" type="button">Solve it</button>
+              <button class="btn ghost" id="btn-rescan" type="button">Start again</button>
+            </div>
+          </section>
+
+          <!-- Solve -->
+          <section class="screen" data-screen="solve" aria-labelledby="solve-title">
+            <h2 id="solve-title">Solve it</h2>
+            <p class="lead" id="solve-summary"></p>
+            <p class="hold" id="hold-hint"></p>
+            <div class="move-card" id="move-card">
+              <span class="move-notation" id="move-notation"></span>
+              <span class="move-words" id="move-words"></span>
+            </div>
+            <p class="coach-status" id="coach-status" role="status" aria-live="polite"></p>
+            <ol class="move-list" id="move-list" aria-label="All moves"></ol>
+            <div class="row">
+              <button class="btn" id="btn-prev" type="button">Back</button>
+              <button class="btn primary" id="btn-next" type="button">Done <kbd>Space</kbd></button>
+              <button class="btn ghost" id="btn-play" type="button">Play</button>
+            </div>
+            <div class="row">
+              <button class="btn ghost" id="btn-restart" type="button">From the start</button>
+              <button class="btn ghost" id="btn-edit" type="button">Edit colours</button>
+            </div>
+          </section>
+        </aside>
+      </main>
+
+      <dialog class="help" id="help" aria-labelledby="help-title">
+        <h2 id="help-title">How it works</h2>
+        <h3>Scanning</h3>
+        <p>
+          Hold one face in the square, keep the same face on top, and turn the cube a quarter turn between faces as the
+          steps say. Then tip it to show the top and the bottom. Even light helps; I correct for each face's light, and
+          check that the colours make a real cube.
+        </p>
+        <h3>Checking</h3>
+        <p>
+          Stickers I'm less sure about have a dashed outline. Tap any sticker to change its colour. The centres can't
+          change: they decide which colour belongs to which face.
+        </p>
+        <h3>The moves</h3>
+        <p>
+          Each letter is a face: <b>U</b>p, <b>D</b>own, <b>L</b>eft, <b>R</b>ight, <b>F</b>ront, <b>B</b>ack. A letter
+          alone means a quarter turn clockwise, as you look straight at that face. <b>'</b> means anticlockwise, and
+          <b>2</b> means a half turn. With the camera, the front is the face toward the camera.
+        </p>
+        <h3>Keys</h3>
+        <p><kbd>Space</kbd> capture or next move · <kbd>Backspace</kbd> previous move · <kbd>H</kbd> help</p>
+        <p class="small">
+          Facelet is an independent project and isn't affiliated with any cube maker. Solutions use Kociemba's two-phase
+          algorithm.
+        </p>
+        <button class="btn primary" id="btn-help-close" type="button">Close</button>
+      </dialog>
+    </div>
+  </body>
+</html>
