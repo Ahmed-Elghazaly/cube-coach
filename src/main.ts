@@ -1,11 +1,11 @@
 import './styles.css';
 import { App } from './app/App';
 
-/** True when the browser can create a WebGL context, which the 3D cube needs. */
+/** True when the browser can create a WebGL 2 context, which three.js needs for the 3D cube. */
 function hasWebGl(): boolean {
   try {
     const canvas = document.createElement('canvas');
-    return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
+    return canvas.getContext('webgl2') !== null;
   } catch {
     return false;
   }
@@ -23,7 +23,13 @@ function showNoWebGl(): void {
 }
 
 if (hasWebGl()) {
-  new App().start();
+  try {
+    new App().start();
+  } catch (err) {
+    // three.js throws here when the GPU refuses a context after all.
+    console.error(err);
+    showNoWebGl();
+  }
 } else {
   showNoWebGl();
 }
